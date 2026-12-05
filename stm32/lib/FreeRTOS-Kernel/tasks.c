@@ -5931,7 +5931,7 @@ STATIC portTASK_FUNCTION( prvIdleTask,
     {
         /* See if any tasks have deleted themselves - if so then the idle task
          * is responsible for freeing the deleted task's TCB and stack. */
-        prvCheckTasksWaitingTermination();
+          prvCheckTasksWaitingTermination();
 
         #if ( configUSE_PREEMPTION == 0 )
         {
@@ -5955,7 +5955,7 @@ STATIC portTASK_FUNCTION( prvIdleTask,
              * the ready list at the idle priority contains one more task than the
              * number of idle tasks, which is equal to the configured numbers of cores
              * then a task other than the idle task is ready to execute. */
-            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )
+              if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )
             {
                 taskYIELD();
             }
@@ -6214,7 +6214,7 @@ STATIC void prvCheckTasksWaitingTermination( void )
 
         /* uxDeletedTasksWaitingCleanUp is used to prevent taskENTER_CRITICAL()
          * being called too often in the idle task. */
-        while( uxDeletedTasksWaitingCleanUp > ( UBaseType_t ) 0U )
+         while( uxDeletedTasksWaitingCleanUp > ( UBaseType_t ) 0U )
         {
             #if ( configNUMBER_OF_CORES == 1 )
             {

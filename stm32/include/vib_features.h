@@ -6,10 +6,10 @@
 #define VIB_FS_HZ 1000.0f // sample rate (Hz)
 
 typedef struct {
-  float rms_g;   /* AC RMS (gravity removed) */
-  float peak_g;  /* max |x| after removing the mean */
-  float crest;   /* peak / RMS */
-  float peak_hz; /* dominant frequency */
+  float rms_g;        // AC RMS
+  float peak_g;       // Max after removing the mean (bias)
+  float peak_hz;      // dominant frequency
+  float crest_factor; // peak
 } vib_features_t;
 
 void vib_features_init(void);

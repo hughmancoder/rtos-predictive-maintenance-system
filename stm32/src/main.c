@@ -10,6 +10,7 @@
 #include "stm32f4xx_hal.h"
 #include "task.h"
 #include "uart_log.h"
+#include "vib_features.h"
 
 #define LED_PORT GPIOC
 #define LED_PIN GPIO_PIN_13
@@ -20,7 +21,7 @@ static void SystemClock_Config(void);
 static void LED_Init(void);
 static void led_task(void *arg);
 
-int main(void) {
+  nt main(void) {
   HAL_Init();
   SystemClock_Config();
   LED_Init();
@@ -28,12 +29,14 @@ int main(void) {
   // intialise i2s2 and dma streams
   log_init();
   i2c1_bus_init();
+  vib_features_init();
   i2s_mic_init();
-  mpu6050_init();
+  /* Disabled until MPU6050 is wired on I2C1 */
+  // mpu6050_init();
 
+  // FREE RTOS TASKS
   // Create the task with 256 words of stack. Each task spawns once independent
   // task/thread so it is called once per task. Higher number = higher priority
-
   // first call creates led_task of 128 words
   BaseType_t task =
       xTaskCreate(led_task, "led", 128, NULL, tskIDLE_PRIORITY + 1, NULL);
@@ -44,9 +47,12 @@ int main(void) {
       xTaskCreate(uart_log_task, "log", 256, NULL, tskIDLE_PRIORITY + 1, NULL);
   configASSERT(task == pdPASS);
 
-  task =
-      xTaskCreate(mpu6050_task, "mpu", 512, NULL, tskIDLE_PRIORITY + 2, NULL);
-  configASSERT(task == pdPASS);
+  // NOTE: uncomment once wired
+  /* Disabled until MPU6050 is wired on I2C1 */
+  // task =
+  //     xTaskCreate(mpu6050_task, "mpu", 512, NULL, tskIDLE_PRIORITY + 2,
+  //     NULL);
+  // configASSERT(task == pdPASS);
 
   task =
       xTaskCreate(i2s_mic_task, "mic", 256, NULL, tskIDLE_PRIORITY + 2, NULL);
@@ -59,12 +65,18 @@ int main(void) {
   }
 }
 
+volatile uint8_t health_fault = 0;
 static void led_task(void *arg) {
   (void)arg;
   for (;;) {
-    HAL_GPIO_TogglePin(LED_PORT, LED_PIN);
-    vTaskDelay(pdMS_TO_TICKS(500));
-    log_printf("tick=%lu\r\n", (unsigned long)xTaskGetTickCount());
+    if (health_fault) {
+      HAL_GPIO_WritePin(LED_PORT, LED_PIN,
+                        GPIO_PIN_RESET); /* Solid LED:  FAULTY */
+      vTaskDelay(pdMS_TO_TICKS(100));
+    } else {
+      HAL_GPIO_TogglePin(LED_PORT, LED_PIN); /* Slow blinking LED: STABLE */
+      vTaskDelay(pdMS_TO_TICKS(500));
+    }
   }
 }
 

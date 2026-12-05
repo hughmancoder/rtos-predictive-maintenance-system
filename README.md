@@ -1,18 +1,21 @@
-# Microcontroller based predictive-maintenance system
+# RTOS based predictive maintenance system
 
-![C](https://img.shields.io/badge/C-00599C?style=for-the-badge&logo=c&logoColor=white)
-![FreeRTOS](https://img.shields.io/badge/FreeRTOS-2563EB?style=for-the-badge)
+![C](https://img.shields.io/badge/C-00599C?style=for-the-badge&logo=c&logoColor=white)![FreeRTOS](https://img.shields.io/badge/FreeRTOS-2563EB?style=for-the-badge)
 ![STM32](https://img.shields.io/badge/STM32F401-03234B?style=for-the-badge&logo=stmicroelectronics&logoColor=white)
 
-An STM32 running FreeRTOS samples vibration, sound and environmental data.
-An ESP32-S3 displays fan health (`STABLE` / `FAULTY`) on a live TFT dashboard.
+An STM32F401 running FreeRTOS monitors machine health (such as a desk fan) by sampling vibration from an MPU6050 accelerometer and audio from an INMP441 I2S microphone over DMA. Using CMSIS-DSP, it computes RMS and frequency features from the waveforms and compares them against healthy baseline thresholds to detect anomalies like imbalance, rattle, or wear.
 
-`Work in progress`
+The onboard PC13 LED indicates the current health state:
+- Slow blink : STABLE (within healthy thresholds)
+- Solid ON: FAULTY (vibration or sound exceeded threshold, held for 1 s after the last trigger to prevent flickering)
+
+For example, across 100 normal and 100 abnormal clips from the MIMII fan audio dataset, healthy fans cluster tightly around -46.82 dBFS  while faulty fans shift to a mean of -44.77 dBFS, giving a baseline anomoly detection threshold around -46.30 dBFS which is hardcoded in i2c_mic.c.
+
+
 ## Pinout
 
-Reference diagrams: [Black Pill](docs/blackpill-pinout.png) ([PDF](docs/blackpill-pin-layout.pdf), from WeAct Studio) · [ESP32-S3-DevKitC-1](docs/esp32s3-devkitc1-pinout.jpg) (from Espressif, board v1.1)
 
-### STM32F401CCU6 (Black Pill)
+### STM32F401CCU6 Black Pill
 
 ![Black Pill pinout](docs/blackpill-pinout.png)
 
